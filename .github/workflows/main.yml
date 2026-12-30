@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       debug_enabled:
-        description: 'Run the build with tmate set "debug_enabled"'
+        description: Enable remote debugging session
         type: boolean
         required: false
         default: false
@@ -34,9 +34,9 @@ jobs:
           autostart: false
           version: ${{ matrix.version }}
 
-      - name: Setup tmate session
+      - name: Setup upterm session
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.debug_enabled }}
-        uses: mxschmitt/action-tmate@v3
+        uses: owenthereal/action-upterm@v1
         with:
           limit-access-to-actor: true
 
@@ -45,6 +45,9 @@ jobs:
           ddev --version
           if [[ ${{ matrix.version }} == '1.24.8' ]]; then
             test "$(ddev --version)" == 'ddev version v1.24.8'
+          elif [[ ${{ matrix.version }} == 'head' ]]; then
+            # A build of main has a -g<sha> suffix, which the stable release lacks
+            [[ "$(ddev --version)" =~ -g[0-9a-f]+$ ]]
           else
             test "$(ddev --version)" != 'ddev version v1.24.8'
           fi
